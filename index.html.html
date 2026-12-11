@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#243746">
+<title>The Case of Typhoid Mary | Interactive Mystery</title>
+<style>
+:root{--navy:#243746;--blue:#35566b;--paper:#f5f2e9;--ink:#24313b;--muted:#64727c;--line:#d9dedf;--gold:#d5a84b;--green:#287a5b;--red:#a34e42}
+*{box-sizing:border-box}body{margin:0;background:#edf0ef;color:var(--ink);font-family:Arial,"Noto Sans TC",sans-serif;line-height:1.55}
+header{background:linear-gradient(125deg,#1c2c38,#405c6c);color:#fff;padding:28px 18px}
+.wrap{max-width:850px;margin:auto;padding:0 16px}
+.kicker{font-size:.75rem;letter-spacing:.12em;color:#e8d8ad;font-weight:bold}
+h1{font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.15;margin:10px 0}
+header p{max-width:650px;color:#e3e9eb;margin-bottom:0}
+main{padding:20px 0 45px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #1c2c3809}
+h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:12px 0 5px}
+.small{font-size:.88rem;color:var(--muted)}.tag{display:inline-block;border:1px solid #cbd3d5;border-radius:20px;padding:3px 9px;font-size:.72rem;margin:2px}
+.progress{height:8px;background:#e5e9e9;border-radius:20px;overflow:hidden;margin:10px 0}.progress>div{height:100%;background:var(--green);width:0;transition:.25s}
+.steps{display:flex;justify-content:space-between;gap:5px;font-size:.72rem;color:var(--muted);text-align:center}.steps span{flex:1}
+.stepdot{display:block;margin:0 auto 4px;width:24px;height:24px;border:1px solid #cbd3d5;border-radius:50%;line-height:22px;background:#fff}
+.steps .active .stepdot{background:var(--blue);color:white;border-color:var(--blue)}.steps .done .stepdot{background:var(--green);color:white;border-color:var(--green)}
+button{font:inherit;cursor:pointer;border:1px solid #cbd3d5;border-radius:9px;padding:10px 13px;background:#fff;color:var(--ink)}
+button:hover{border-color:var(--blue);background:#f3f6f6}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:bold}.primary:hover{background:#29495d;color:#fff}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btnrow button{flex:1 1 190px;text-align:left}
+input,select,textarea{font:inherit;width:100%;padding:11px;border:1px solid #cbd3d5;border-radius:9px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}.chatlog{height:250px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafbf9;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:90%;padding:10px 12px;border-radius:12px;background:#edf1f2;font-size:.93rem}.msg.you{align-self:flex-end;background:#e5edf3}.who{font-size:.7rem;color:var(--muted);display:block;margin-bottom:3px}
+.row{display:flex;gap:8px}.row>*{min-width:0}.row input{flex:1}
+.file{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;background:#fcfcfa}
+.file button{width:100%;text-align:left;font-weight:bold}.reveal{font-size:.9rem;margin-top:9px;padding:10px;background:#f0f4f2;border-left:3px solid var(--green);border-radius:5px}
+.hidden{display:none!important}.notice{padding:12px;border-radius:9px;background:#f5f2e9;border-left:3px solid var(--gold);font-size:.9rem}
+.feedback{padding:10px;border-radius:8px;background:#eef3f1;margin-top:10px;font-size:.9rem}
+label.question{display:block;margin:13px 0;font-size:.92rem}label.question select{margin-top:5px}
+.option{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:.94rem}.option input{width:auto;margin-top:5px}
+footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px}
+@media(max-width:520px){.card{padding:14px}.steps{font-size:.65rem}.row{flex-direction:column}.row button{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="kicker">HISTORICAL DETECTIVE GAME · NEW YORK, 1907</div>
+<h1>THE CASE OF<br>TYHOID MARY</h1>
+<p>A mystery of health, evidence and freedom. You are a public health investigator. Interview Mary Mallon, collect clues and solve the case.</p>
+<div style="margin-top:13px"><span class="tag">ENGLISH A2–B1</span><span class="tag">5 MISSIONS</span><span class="tag">INTERACTIVE MYSTERY</span></div>
+</div></header>
+<main class="wrap">
+<section class="card">
+<strong>INVESTIGATION PROGRESS</strong><span id="progressText" class="small" style="float:right">0 / 5 missions</span>
+<div class="progress"><div id="progressBar"></div></div>
+<div class="steps" id="steps">
+<span class="active"><i class="stepdot">1</i>Meet</span><span><i class="stepdot">2</i>Talk</span><span><i class="stepdot">3</i>Clues</span><span><i class="stepdot">4</i>Timeline</span><span><i class="stepdot">5</i>Verdict</span>
+</div>
+</section>
+<section class="card screen" id="intro">
+<div class="small">MISSION 01 · THE CASE BEGINS</div><h2>Welcome, Investigator.</h2>
+<p>It is 1907. Several people in New York have become ill with typhoid fever. Dr. George Soper has found a possible connection between some cases and a cook named Mary Mallon.</p>
+<div class="notice"><b>Your objective:</b> Find out who Mary is, understand how the disease spreads, and decide what should happen next.</div>
+<p class="small">This game uses simplified English (A2–B1). The dialogue is a fictional educational reconstruction, not a historical transcript.</p>
+<button class="primary" id="start">START INVESTIGATION →</button>
+</section>
+<section class="card screen hidden" id="chat">
+<div class="small">MISSION 02 · INTERVIEW</div><h2>Meet Mary Mallon</h2>
+<p><b>👩🏻‍🍳 Mary Mallon</b> <span class="small">· Cook · Irish immigrant · New York</span></p>
+<div class="notice"><i>“I am not sick. Why are you questioning me?”</i></div>
+<div class="chatlog" id="chatlog" aria-live="polite"><div class="msg"><span class="who">MARY</span>Good morning. I am Mary Mallon. I work as a cook. What do you want to know?</div></div>
+<p class="small"><b>Suggested questions — or type your own:</b></p>
+<div class="btnrow">
+<button data-q="Do you feel sick?">① Ask about her health</button>
+<button data-q="Where have you worked?">② Ask about her jobs</button>
+<button data-q="Why did people become sick?">③ Ask about the cases</button>
+<button data-q="What is a healthy carrier?">④ Ask about carriers</button>
+<button data-q="What happened in 1910?">⑤ Ask about her release</button>
+<button data-q="Why did you use another name?">⑥ Ask about Mary Brown</button>
+</div>
+<div class="row" style="margin-top:12px"><input id="question" placeholder="Type your own English question…"><button class="primary" id="send">SEND</button></div>
+<p class="small" id="chatCount">Questions asked: 0. Try asking about health, work, bacteria, food or freedom.</p>
+<button class="primary" id="toClues" disabled>CONTINUE TO EVIDENCE →</button>
+</section>
+<section class="card screen hidden" id="clues">
+<div class="small">MISSION 03 · EVIDENCE ROOM</div><h2>Find the Hidden Clues</h2>
+<p>Open all four files. Read carefully and add the key facts to your investigation notebook.</p>
+<div id="files"></div>
+<p><b>Evidence collected: <span id="evidenceCount">0 / 4</span></b></p><div class="progress"><div id="evidenceBar"></div></div>
+<button class="primary" id="toTimeline" disabled>UNLOCK TIMELINE PUZZLE →</button>
+</section>
+<section class="card screen hidden" id="timeline">
+<div class="small">MISSION 04 · THE TIME MACHINE</div><h2>Put History in Order</h2>
+<p>The records are mixed up! Choose the correct year for each event.</p>
+<div class="notice">Hint: Mary was first identified in 1907. She was released in 1910, but was found working at a hospital again in 1915.</div>
+<label class="question">A. Mary was sent to North Brother Island for the first time.
+<select id="t0"><option value="">Choose a year</option><option>1906</option><option>1907</option><option>1910</option><option>1915</option><option>1938</option></select></label>
+<label class="question">B. Mary was released under an agreement not to work as a cook.
+<select id="t1"><option value="">Choose a year</option><option>1906</option><option>1907</option><option>1910</option><option>1915</option><option>1938</option></select></label>
+<label class="question">C. Mary was found working at a hospital under another name.
+<select id="t2"><option value="">Choose a year</option><option>1906</option><option>1907</option><option>1910</option><option>1915</option><option>1938</option></select></label>
+<label class="question">D. Mary died after spending many years in isolation.
+<select id="t3"><option value="">Choose a year</option><option>1906</option><option>1907</option><option>1910</option><option>1915</option><option>1938</option></select></label>
+<button class="primary" id="checkTimeline">CHECK MY TIMELINE</button><div id="timelineResult" class="feedback hidden"></div>
+<button class="primary hidden" id="toVerdict">GO TO FINAL MISSION →</button>
+</section>
+<section class="card screen hidden" id="verdict">
+<div class="small">MISSION 05 · FINAL INVESTIGATION</div><h2>Who Was Typhoid Mary?</h2>
+<p>You have collected the evidence. Solve the central mystery.</p>
+<div class="notice"><b>Final clue:</b> A person may carry and spread certain bacteria without showing signs of illness. What is this person called?</div>
+<div id="verdictOptions">
+<label class="option"><input type="radio" name="verdict" value="A"> A. A doctor who treats typhoid patients</label>
+<label class="option"><input type="radio" name="verdict" value="B"> B. An asymptomatic carrier of typhoid bacteria</label>
+<label class="option"><input type="radio" name="verdict" value="C"> C. A patient who always has a high fever</label>
+<label class="option"><input type="radio" name="verdict" value="D"> D. A scientist who created a vaccine</label>
+</div>
+<button class="primary" id="checkVerdict">SUBMIT MY VERDICT</button><div id="verdictResult" class="feedback hidden"></div>
+<div id="ethics" class="hidden">
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h3>FINAL CHALLENGE · Think Like a Public Health Leader</h3>
+<p>Mary was isolated for many years. Was this fair? Think about public safety and personal freedom.</p>
+<label class="option"><input type="radio" name="ethics" value="safety"> Public safety should come first.</label>
+<label class="option"><input type="radio" name="ethics" value="freedom"> Personal freedom should come first.</label>
+<label class="option"><input type="radio" name="ethics" value="balance"> Both public safety and personal freedom matter.</label>
+<label class="question"><b>Explain your reason in English (one or two sentences).</b><textarea id="reason" rows="3" placeholder="I think… because…"></textarea></label>
+<button class="primary" id="finish">FINISH INVESTIGATION</button>
+</div>
+</section>
+<section class="card screen hidden" id="ending">
+<div style="text-align:center;font-size:2.7rem">🏆</div><h2 style="text-align:center">CASE CLOSED!</h2>
+<p style="text-align:center" class="small">You have completed the investigation.</p>
+<div class="notice"><b>The historical answer:</b> Mary Mallon was an asymptomatic carrier of <i>Salmonella Typhi</i>, the bacteria that causes typhoid fever. She could spread the bacteria even when she did not feel sick.</div>
+<div class="row"><div class="file" style="flex:1;text-align:center"><span class="small">MISSIONS</span><h2 id="scoreMissions">5/5</h2></div><div class="file" style="flex:1;text-align:center"><span class="small">EVIDENCE</span><h2 id="scoreEvidence">4/4</h2></div></div>
+<div id="endingText"></div>
+<button id="report">VIEW MY INVESTIGATION REPORT</button><pre id="reportText" class="file hidden" style="white-space:pre-wrap;font:inherit"></pre>
+<button class="primary" id="restart">↻ PLAY AGAIN</button>
+</section>
+<section class="card">
+<h2>🔎 Investigator's Notebook</h2><p class="small">Your discovered clues appear here.</p><div id="notebook" class="small">No clues collected yet.</div>
+</section>
+</main>
+<footer>Educational historical simulation · English A2–B1 · Fictional dialogue, documented historical framework</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const screens=['intro','chat','clues','timeline','verdict','ending'];
+let done=new Set(),found=new Set(),questions=0,history=[],ethics='',finalReason='';
+const evidence=[
+['Employment Records','In 1906, six people in a household where Mary worked became ill with typhoid fever. Investigators later found a connection between several households where she worked and typhoid cases.','PATTERN','Look for the repeated connection: Mary worked in several homes where people became ill.'],
+['Medical Report','Medical tests found Salmonella Typhi in Mary’s samples. She did not show clear signs of illness at the time. This is an example of an asymptomatic carrier.','CARRIER','A carrier can have bacteria without feeling sick.'],
+['Hospital Records','In 1915, a typhoid outbreak occurred at Sloane Maternity Hospital. A cook using the name Mary Brown was identified as Mary Mallon. She was isolated again.','ALIAS','Mary Brown was not her real name.'],
+['The 1910 Agreement','Mary was released in 1910 after agreeing not to work as a cook and to follow health precautions. She later returned to cooking, and in 1915 she was found at the hospital.','FREEDOM','The agreement connected her release with a change in occupation.']
+];
+function screen(name){screens.forEach(s=>$(s).classList.toggle('hidden',s!==name));update()}
+function update(){let n=done.size;$('progressText').textContent=n+' / 5 missions';$('progressBar').style.width=(n/5*100)+'%';document.querySelectorAll('#steps span').forEach((s,i)=>{s.classList.toggle('active',i===screens.indexOf(screens.find(x=>$(x).classList.contains('screen')&&!$(x).classList.contains('hidden'))));s.classList.toggle('done',done.has(i))})}
+function note(t){if($('notebook').textContent==='No clues collected yet.')$('notebook').textContent='';let p=document.createElement('p');p.textContent='🔎 '+t;$('notebook').appendChild(p)}
+function add(who,text){let d=document.createElement('div');d.className='msg'+(who==='YOU'?' you':'');let b=document.createElement('span');b.className='who';b.textContent=who;d.append(b,document.createTextNode(text));$('chatlog').append(d);$('chatlog').scrollTop=$('chatlog').scrollHeight;history.push(who+': '+text)}
+function reply(q){let s=q.toLowerCase(),r;
+if(/sick|health|feel|symptom|fever|pain/.test(s))r="I feel fine. I do not have a fever or a stomachache. That is why I find these accusations difficult to understand. How can I spread a disease if I do not feel ill?";
+else if(/where|work|job|cook|family|house/.test(s))r="I have worked as a cook for different families in New York. Cooking is my skill, and it is how I earn money. I want to keep my job.";
+else if(/case|people|ill|outbreak|evidence/.test(s))r="I heard that people became ill in some homes where I worked. But how do you know I caused it? Could the water or food have been the problem?";
+else if(/carrier|bacteria|germ|salmonella|spread|typhoid/.test(s))r="You say I may carry bacteria without feeling sick? I find that idea hard to believe. Nobody has explained it to me in a way I can understand. (Hidden clue: CARRIER)";
+else if(/1910|release|free|agreement/.test(s))r="I was released in 1910 after I agreed not to work as a cook. I wanted my freedom and a chance to earn a living.";
+else if(/1915|brown|another name|alias|hospital/.test(s))r="In 1915, a cook called Mary Brown was linked to an outbreak at a hospital. The authorities identified her as me. I was sent back to North Brother Island.";
+else if(/why|fair|right|freedom|island|quarantine|isolate/.test(s))r="I wanted to live freely and earn a living. I did not think I was sick. I also felt that the authorities did not listen to me. Was it fair to keep me away from society?";
+else if(/food|hand|wash|kitchen/.test(s))r="I prepared food for many people. At that time, people did not fully understand how a person without symptoms could spread bacteria through food.";
+else r="That is an interesting question. I am a cook, and I believe I am healthy. Can you ask me about my health, work, the bacteria, or my freedom?";
+add('MARY',r);questions++;$('chatCount').textContent='Questions asked: '+questions+'. Explore different topics to discover more clues.';
+if(/carrier|bacteria|germ|salmonella|spread|typhoid/.test(s)&&!found.has('CARRIER')){found.add('CARRIER');note('CARRIER — A person can carry bacteria without symptoms.')}
+if(/work|job|cook|where/.test(s)&&!found.has('WORK')){found.add('WORK');note('WORK — Mary worked as a cook in several households.')}
+if(/1915|brown|alias|hospital/.test(s)&&!found.has('ALIAS')){found.add('ALIAS');note('ALIAS — Mary Brown was the name used in the 1915 hospital case.')}
+if(/1910|release|free|agreement/.test(s)&&!found.has('AGREEMENT')){found.add('AGREEMENT');note('AGREEMENT — Her release in 1910 came with conditions.')}
+if(questions>=3)$('toClues').disabled=false;
+}
+$('start').onclick=()=>{done.add(0);screen('chat')};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{add('YOU',b.dataset.q);reply(b.dataset.q)});
+function send(){let q=$('question').value.trim();if(!q)return;add('YOU',q);$('question').value='';reply(q)}
+$('send').onclick=send;$('question').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('toClues').onclick=()=>{done.add(1);screen('clues')};
+evidence.forEach((e,i)=>{let box=document.createElement('div');box.className='file';let b=document.createElement('button');b.textContent='📁 FILE 0'+(i+1)+' — '+e[0]+' ＋';let detail=document.createElement('div');detail.className='reveal hidden';detail.textContent=e[1]+' Hidden clue: '+e[2]+'. '+e[3];b.onclick=()=>{detail.classList.remove('hidden');b.disabled=true;found.add(e[2]);note(e[2]+' — '+e[3]);let count=document.querySelectorAll('#files button:disabled').length;$('evidenceCount').textContent=count+' / 4';$('evidenceBar').style.width=(count*25)+'%';if(count===4){done.add(2);$('toTimeline').disabled=false}};box.append(b,detail);$('files').append(box)});
+$('toTimeline').onclick=()=>screen('timeline');
+$('checkTimeline').onclick=()=>{let a=['1907','1910','1915','1938'],ids=['t0','t1','t2','t3'],n=0;ids.forEach((id,i)=>{let el=$(id);el.style.borderColor=el.value===a[i]?'#287a5b':'#a34e42';if(el.value===a[i])n++});$('timelineResult').classList.remove('hidden');$('timelineResult').textContent=n===4?'Excellent! All four events are in the correct order.':'You got '+n+' out of 4 correct. Review the evidence and try again.';if(n===4){done.add(3);$('toVerdict').classList.remove('hidden')}};
+$('toVerdict').onclick=()=>screen('verdict');
+$('checkVerdict').onclick=()=>{let v=document.querySelector('input[name="verdict"]:checked');$('verdictResult').classList.remove('hidden');if(!v){$('verdictResult').textContent='Please select an answer first.';return}if(v.value==='B'){$('verdictResult').textContent='Correct! Mary was an asymptomatic carrier of Salmonella Typhi. She could spread bacteria even without feeling sick.';$('ethics').classList.remove('hidden');}else $('verdictResult').textContent='Not quite. Think about the medical report. Could someone carry bacteria without feeling sick? Try again.'};
+$('finish').onclick=()=>{let v=document.querySelector('input[name="ethics"]:checked'),r=$('reason').value.trim();if(!v){alert('Please choose an opinion first.');return}if(r.length<5){alert('Please write at least one short sentence in English.');return}ethics=v.value;finalReason=r;done.add(4);$('scoreMissions').textContent=done.size+'/5';$('scoreEvidence').textContent=document.querySelectorAll('#files button:disabled').length+'/4';$('endingText').textContent=ethics==='safety'?'You believe public safety should come first. Consider how authorities can protect people while still treating individuals fairly.':ethics==='freedom'?'You value personal freedom. Consider how society can protect others while respecting individual rights.':'You recognize that public health and personal freedom both matter. Good ethical decisions need evidence, communication and fair rules.';screen('ending')};
+$('report').onclick=()=>{$('reportText').classList.toggle('hidden');$('reportText').textContent='INVESTIGATION REPORT\\nQuestions asked: '+questions+'\\nEvidence files: '+document.querySelectorAll('#files button:disabled').length+'/4\\nTimeline: '+(done.has(3)?'Correct':'Not completed')+'\\nFinal verdict: Asymptomatic carrier\\nEthical position: '+ethics+'\\nYour opinion: '+finalReason+'\\n\\nConversation:\\n'+history.join('\\n')};
+$('restart').onclick=()=>location.reload();
+update();
+})();
+</script>
+</body></html>
